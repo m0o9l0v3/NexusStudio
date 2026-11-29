@@ -1,5 +1,14 @@
 @import 'tailwindcss';
 
+/* 端末枠（iOS Preview）専用の色。Figma v2 Variables には無い値（docs/UI補完記録.md 2026-11-29）。 */
+:root {
+  --device-frame-hi: #85837f;
+  --device-frame-mid: #53514f;
+  --device-frame-lo: #242321;
+  --device-bezel: #080808;
+  --device-lens: #40536a;
+}
+
 /*
  * 刷新した Figma v2 Variables（Nexus Studio v2 `9:2`、色23種・寸法13種・影2種）を正本とする（決定事項36 V2-10・V2-11）。
  * 値を直接書かず、このトークンを使う。

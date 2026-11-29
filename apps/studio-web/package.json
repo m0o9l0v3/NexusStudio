@@ -9,8 +9,7 @@
     "typecheck": "tsc -b --noEmit",
     "lint": "oxlint",
     "preview": "vite preview",
-    "gen:api": "openapi-typescript openapi/studio-api.json -o src/api/schema.d.ts",
-    "bezel:link": "node scripts/link-iphone-bezel.mjs"
+    "gen:api": "openapi-typescript openapi/studio-api.json -o src/api/schema.d.ts"
   },
   "dependencies": {
     "@fontsource/geist": "^5.3.0",
