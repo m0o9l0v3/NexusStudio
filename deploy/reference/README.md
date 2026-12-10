@@ -20,7 +20,7 @@ dotnet StudioApi.dll reference import --file deploy/reference/spots.json
 | `building`・`floor` | 建物の表示名と `n階` |
 | `isPublished` | **すべて `false`**。取り込みで公開すると公開前検証（地図の目的地 Feature の照合など）を通らないため、公開は Studio の画面から行う |
 | `utilization` | すべて `available` |
-| `description` | 無し（説明文は m0o9l0v3/NexusMobile#49 で供給体制が決まるまで公開しない。E2-5 O-2d） |
+| `description` | 任意。NexusMobile E6-6 U-2 の体制で確定した説明文（根拠が無ければ null）。公開確認で警告は出ない（決定事項38） |
 
 ## 変えるとき
 

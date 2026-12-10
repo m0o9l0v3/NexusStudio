@@ -12,7 +12,7 @@ namespace StudioApi.Reference;
 /// <summary>Spot単独で公開する属性（28 S4-2）。建物・階・位置・経路の接続は地図と一緒に公開するため含めない。</summary>
 /// <param name="Utilization">available（選択できる）／noNewSelection（新規選択停止）。withdrawn は移行元の取り下げ済みの値で、ここでは新たに設定できない（公開の取り下げは Releases で行う）。</param>
 /// <param name="Kind">参加者向けの種別（nexus-mobile E2-5 §5.2）。classroom／facility／service、または null（未設定）。</param>
-/// <param name="Description">来場者向けの短い説明（E2-5 §5.2）。未作成は null。説明文の供給体制（NexusMobile #49）が決まるまで公開しない取り決め（O-2d）。</param>
+/// <param name="Description">来場者向けの短い説明（E2-5 §5.2）。未作成は null。説明文は NexusMobile E6-6 U-2 の体制で確定したものを公開する（#49 は 2026-11-25 にクローズ）。</param>
 /// <remarks>Kind・Description は項目の追加より前の Revision には無いため、既定値 null で読む。</remarks>
 public sealed record SpotDraft(string? Name, IReadOnlyList<string> Aliases, string Utilization, string? Kind = null, string? Description = null);
 

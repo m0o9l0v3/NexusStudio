@@ -619,11 +619,8 @@ public class CandidateValidator(TimeProvider timeProvider, MapDatasetValidator m
             add(FindingSeverity.Blocking, "spot_kind_missing", "種別が未設定です。種別（教室／施設／サービス）を選んでから公開してください。", "kind");
         }
 
-        // 説明文は、供給元・確認者などの体制（NexusMobile #49）が決まるまで公開しない取り決め（E2-5 O-2d）。技術的には止めない。
-        if (draft.Description is not null)
-        {
-            add(FindingSeverity.Warning, "spot_description_pending_supply", "説明文の供給体制（NexusMobile #49）が決まるまで、説明文は公開しない取り決めです。公開してよいか確認してください。", "description");
-        }
+        // 説明文の警告（spot_description_pending_supply）は 2026-12-11 に外した。供給体制（NexusMobile #49）は 2026-11-25 に決まり、
+        // 建物の説明文は U-2 の体制で確定してから公開する（NexusMobile E6-6 U-2、決定事項38）。
     }
 
     /// <summary>
