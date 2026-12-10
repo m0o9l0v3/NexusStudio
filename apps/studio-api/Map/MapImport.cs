@@ -53,6 +53,7 @@ public sealed class MapImporter(StudioDbContext db, MapDatasetValidator validato
             var index = MapFeatureIndex.Parse(payload);
             var unknown = evidence.ExpectedPathSeconds.Keys.Where(id => index.Features.GetValueOrDefault(id) != IdEntityKind.WalkingPath)
                 .Concat(evidence.FloorTransforms.Keys.Where(id => !index.Floors.ContainsKey(id)))
+                .Concat((evidence.FloorsWithoutTransform ?? []).Where(id => !index.Floors.ContainsKey(id)))
                 .ToList();
             if (unknown.Count > 0)
             {

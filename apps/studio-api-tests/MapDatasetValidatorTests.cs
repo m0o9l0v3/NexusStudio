@@ -274,6 +274,61 @@ public sealed class MapDatasetValidatorTests
         Has(Validate(Fixture(), Complete() with { FloorTransforms = new Dictionary<string, FloorTransformEvidence> { ["mb_1f"] = new(roundTrip, rms, fitMax, checkMax, rounding) } }), "transform_tolerance_exceeded");
     }
 
+    /// <summary>
+    /// 部屋・屋内経路が無く、屋内ノードが正式入口と同じ座標だけのフロア（屋内図面の局所座標を使っていない形。決定事項37）。
+    /// フィクスチャの mb_1f から部屋・屋内経路・2つ目の屋内ノードを外し、屋内ノードを入口の座標に置く。
+    /// </summary>
+    private static JsonObject EntranceOnlyFloor()
+    {
+        var data = Fixture();
+        var features = Features(data);
+        foreach (var id in new[] { "mb_1f_cl_001", "mb_1f_e_001", "mb_1f_n_005" }) features.Remove(Feature(data, id));
+        Feature(data, "mb_1f_n_004")["geometry"]!["coordinates"] = Feature(data, "mb_ent_001")["geometry"]!["coordinates"]!.DeepClone();
+        return data;
+    }
+
+    private static DatasetValidationContext EntranceOnlyContext() => Complete() with
+    {
+        FloorTransforms = new Dictionary<string, FloorTransformEvidence>(),
+        FloorsWithoutTransform = ["mb_1f"],
+        DatabaseSpots = [new(SpotId, "mb_ent_001", true)],
+        PublishedNavigationSpotIds = ["mb_ent_001"],
+    };
+
+    [Fact]
+    public void FloorWithoutTransform_IsExemptOnlyWhenDeclared()
+    {
+        var data = EntranceOnlyFloor();
+        var declared = Validate(data, EntranceOnlyContext());
+        Assert.True(declared.CanPublish, string.Join("\n", declared.Errors));
+
+        // 明示しなければ、これまでどおり座標変換の検証結果を求める（推測で免除しない）。
+        var undeclared = Validate(data, EntranceOnlyContext() with { FloorsWithoutTransform = null });
+        Assert.Contains(undeclared.Errors, e => e.Code == "missing_transform_evidence" && e.CanonicalId == "mb_1f");
+    }
+
+    [Fact]
+    public void FloorWithLocalGeometry_CannotBeExempt()
+    {
+        // 部屋・屋内経路のある元のフィクスチャ
+        var withRooms = Validate(Fixture(), Complete() with { FloorTransforms = new Dictionary<string, FloorTransformEvidence>(), FloorsWithoutTransform = ["mb_1f"] });
+        Assert.Contains(withRooms.Errors, e => e.Code == "transform_exemption_invalid" && e.CanonicalId == "mb_1f");
+
+        // 屋内ノードが入口と違う座標
+        var data = EntranceOnlyFloor();
+        Feature(data, "mb_1f_n_004")["geometry"]!["coordinates"] = new JsonArray(141.68102, 42.7714);
+        Has(Validate(data, EntranceOnlyContext()), "transform_exemption_invalid");
+    }
+
+    [Fact]
+    public void FloorWithoutTransform_RejectsConflictsAndUnknownFloors()
+    {
+        var data = EntranceOnlyFloor();
+        Has(Validate(data, EntranceOnlyContext() with { FloorTransforms = new Dictionary<string, FloorTransformEvidence> { ["mb_1f"] = new(.01, 1, 1, 1, .01) } }), "transform_exemption_conflict");
+        Has(Validate(data, EntranceOnlyContext() with { FloorsWithoutTransform = ["mb_1f", "mb_9f"] }), "invalid_validation_context");
+        Has(Validate(data, EntranceOnlyContext() with { FloorsWithoutTransform = ["mb_1f", "mb_1f"] }), "invalid_validation_context");
+    }
+
     [Fact]
     public void UndefinedRootAndInvalidTolerances_AreRejected()
     {
