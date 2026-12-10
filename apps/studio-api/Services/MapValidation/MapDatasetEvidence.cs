@@ -9,7 +9,8 @@ namespace StudioApi.Services.MapValidation;
 /// </summary>
 public sealed record MapDatasetEvidence(
     IReadOnlyDictionary<string, double> ExpectedPathSeconds,
-    IReadOnlyDictionary<string, FloorTransformEvidence> FloorTransforms)
+    IReadOnlyDictionary<string, FloorTransformEvidence> FloorTransforms,
+    IReadOnlyList<string>? FloorsWithoutTransform = null)
 {
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -29,7 +30,8 @@ public sealed record MapDatasetEvidence(
             // canonical ID は大文字小文字を区別する。呼び出し側の比較子を引き継がない。
             return new MapDatasetEvidence(
                 new Dictionary<string, double>(evidence.ExpectedPathSeconds, StringComparer.Ordinal),
-                new Dictionary<string, FloorTransformEvidence>(evidence.FloorTransforms, StringComparer.Ordinal));
+                new Dictionary<string, FloorTransformEvidence>(evidence.FloorTransforms, StringComparer.Ordinal),
+                evidence.FloorsWithoutTransform?.ToArray());
         }
         catch (JsonException exception)
         {
@@ -41,5 +43,6 @@ public sealed record MapDatasetEvidence(
     {
         ExpectedPathSeconds = ExpectedPathSeconds,
         FloorTransforms = FloorTransforms,
+        FloorsWithoutTransform = FloorsWithoutTransform,
     };
 }

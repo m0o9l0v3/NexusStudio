@@ -44,6 +44,7 @@ API はこのファイルを設定キー `MapValidation:ApprovedSettingsFile`（
 |---|---|---|
 | `expectedPathSeconds` | 各 `walking_path` の ID → 元データの所要時間（秒）。GeoJSON の `estimated_seconds` と一致しなければ `path_seconds_mismatch` | — |
 | `floorTransforms` | 各フロアの ID → 座標変換の検証結果（`roundTripMaxMetres`・`fitRmsMetres`・`fitMaxMetres`・`checkMaxMetres`・`roundingMaxMetres`、m） | E1-5：0.05・2・3・3・0.10 |
+| `floorsWithoutTransform`（任意） | 座標変換をしていないフロアの ID の配列。ここに書いたフロアには `floorTransforms` を求めない。部屋・屋内経路が無く、屋内ノードがすべて正式入口と同じ座標のフロアだけ書ける（違えば `transform_exemption_invalid`、`floorTransforms` と重なれば `transform_exemption_conflict`。決定事項37） | — |
 
 いずれも地図を作った変換工程（nexus-mobile の map-dataset CLI など）の出力から得る値で、Studio は値を作らない。
 
@@ -59,11 +60,12 @@ dotnet run -- map import --file <GeoJSON> --evidence <根拠の JSON>   # --evid
   "expectedPathSeconds": { "<walking_path の ID>": 秒 },
   "floorTransforms": {
     "<フロアの ID>": { "roundTripMaxMetres": m, "fitRmsMetres": m, "fitMaxMetres": m, "checkMaxMetres": m, "roundingMaxMetres": m }
-  }
+  },
+  "floorsWithoutTransform": ["<座標変換をしていないフロアの ID>"]
 }
 ```
 
-2つの項目と、各フロアの5つの値はすべて必須。未知の項目・数を文字列で書いたもの・地図に無い経路やフロアの ID は取り込みで拒否する。値が地図と一致するか・上限内かは公開判定で調べる。
+`expectedPathSeconds`・`floorTransforms` の2つの項目と、各フロアの5つの値は必須（`floorTransforms` は空のオブジェクトでもよい）。`floorsWithoutTransform` は任意。未知の項目・数を文字列で書いたもの・地図に無い経路やフロアの ID は取り込みで拒否する。値が地図と一致するか・上限内かは公開判定で調べる。
 
 ## C. 公開
 

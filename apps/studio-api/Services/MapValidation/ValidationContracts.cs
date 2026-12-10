@@ -26,6 +26,11 @@ public sealed record DatasetValidationContext
     public double? PathDistanceToleranceMetres { get; init; }
     public IReadOnlyDictionary<string, double>? ExpectedPathSeconds { get; init; }
     public IReadOnlyDictionary<string, FloorTransformEvidence>? FloorTransforms { get; init; }
+    /// <summary>
+    /// 座標変換を行っていないフロア（屋内図面の局所座標を使わず、入口と同じ座標の屋内ノードだけを置いたフロア）の ID。
+    /// 根拠で明示したフロアだけ、座標変換の検証結果を求めない（決定事項37）。対象かどうかは検証器が地図の内容で確かめる。
+    /// </summary>
+    public IReadOnlyList<string>? FloorsWithoutTransform { get; init; }
     public IReadOnlyList<SpotIdentity>? DatabaseSpots { get; init; }
     public IReadOnlyList<string>? PublishedNavigationSpotIds { get; init; }
     public IReadOnlyList<SpotAlias>? Aliases { get; init; }
