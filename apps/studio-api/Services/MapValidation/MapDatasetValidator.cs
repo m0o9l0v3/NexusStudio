@@ -361,8 +361,22 @@ public sealed class MapDatasetValidator
                 else if (context.ForPublication) error("missing_validation_context", "/context/expectedPathSeconds", "経路の元データに基づく所要時間が必要です。", f.Id);
             }
         }
+        var withoutTransform = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var floorId in context.FloorsWithoutTransform ?? [])
+        {
+            if (!floorIds.Contains(floorId, StringComparer.Ordinal))
+                error("invalid_validation_context", "/context/floorsWithoutTransform", "座標変換なしとしたフロアが地図にありません。", floorId);
+            else if (!withoutTransform.Add(floorId))
+                error("invalid_validation_context", "/context/floorsWithoutTransform", "座標変換なしとしたフロアが重複しています。", floorId);
+            else if (transforms?.ContainsKey(floorId) == true)
+                error("transform_exemption_conflict", "/context/floorsWithoutTransform", "座標変換の検証結果があるフロアを、座標変換なしとしています。", floorId);
+            else if (!WithoutLocalGeometry(features, floorId))
+                error("transform_exemption_invalid", "/context/floorsWithoutTransform",
+                    "座標変換なしにできるのは、部屋・屋内経路が無く、屋内ノードがすべて正式入口と同じ座標のフロアだけです。", floorId);
+        }
         foreach (var floorId in floorIds)
         {
+            if (withoutTransform.Contains(floorId)) continue;
             if (transforms?.TryGetValue(floorId, out var evidence) != true || evidence is null)
             {
                 if (context.ForPublication) error("missing_transform_evidence", "/context/floorTransforms", "フロアの座標変換検証結果が必要です。", floorId);
@@ -372,6 +386,15 @@ public sealed class MapDatasetValidator
             var limits = new[] { .05, 2, 3, 3, .10 };
             if (actual.Where((value, i) => !double.IsFinite(value) || value < 0 || value > limits[i]).Any())
                 error("transform_tolerance_exceeded", "/context/floorTransforms", "E1-5の座標変換許容値を満たしません。", floorId);
+        }
+        // 座標変換を行っていないフロア（決定事項37）。屋内図面の局所座標から来た形が1つも無いことを、地図の内容で確かめる。
+        static bool WithoutLocalGeometry(Dictionary<string, Feature> features, string floorId)
+        {
+            var onFloor = features.Values.Where(f => f.Properties.TryGetProperty("floor_id", out var value) && value.GetString() == floorId).ToList();
+            if (onFloor.Any(f => f.Type is "room" || (f.Type == "walking_path" && Text(f.Properties, "scope") == "indoor"))) return false;
+            var entrances = onFloor.Where(f => f.Type == "formal_entrance").ToList();
+            return onFloor.Where(f => f.Type == "indoor_node").All(node => node.Geometry is Point point && entrances.Any(e =>
+                Text(e.Properties, "inside_node_id") == node.Id && e.Geometry is Point at && at.EqualsExact(point)));
         }
         double? Tolerance(double? value, string key)
         {

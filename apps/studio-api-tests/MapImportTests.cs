@@ -121,6 +121,8 @@ public sealed class MapImportTests : IAsyncLifetime
     [InlineData("""{ "expectedPathSeconds": { "campus_e_999": 15 }, "floorTransforms": {} }""", "campus_e_999")]
     [InlineData("""{ "expectedPathSeconds": { "mb_1f_n_001": 15 }, "floorTransforms": {} }""", "mb_1f_n_001")]
     [InlineData("""{ "expectedPathSeconds": {}, "floorTransforms": { "mb_9f": { "roundTripMaxMetres": 0, "fitRmsMetres": 0, "fitMaxMetres": 0, "checkMaxMetres": 0, "roundingMaxMetres": 0 } } }""", "mb_9f")]
+    [InlineData("""{ "expectedPathSeconds": {}, "floorTransforms": {}, "floorsWithoutTransform": ["mb_9f"] }""", "mb_9f")]
+    [InlineData("""{ "expectedPathSeconds": {}, "floorTransforms": {}, "floorsWithoutTransform": "mb_1f" }""", "読み取れません")]
     [InlineData("""{ "expectedPathSeconds": {}, "floorTransforms": { "mb_1f": { "roundTripMaxMetres": 0.01 } } }""", "読み取れません")]
     [InlineData("""{ "expectedPathSeconds": {} }""", "読み取れません")]
     [InlineData("""{ "expectedPathSeconds": { "campus_e_012": "15" }, "floorTransforms": {} }""", "読み取れません")]
@@ -167,5 +169,15 @@ public sealed class MapImportTests : IAsyncLifetime
         Assert.Equal(15, context.ExpectedPathSeconds!["campus_e_012"]);
         Assert.False(context.ExpectedPathSeconds.ContainsKey("CAMPUS_E_012"));
         Assert.True(context.FloorTransforms!.ContainsKey("mb_1f"));
+        Assert.Null(context.FloorsWithoutTransform);
+    }
+
+    [Fact]
+    public void FloorsWithoutTransformAreAppliedToTheValidationContext()
+    {
+        var context = MapDatasetEvidence.Parse("""{ "expectedPathSeconds": {}, "floorTransforms": {}, "floorsWithoutTransform": ["mb_1f"] }""")
+            .ApplyTo(new DatasetValidationContext { ForPublication = true });
+
+        Assert.Equal(["mb_1f"], context.FloorsWithoutTransform);
     }
 }
