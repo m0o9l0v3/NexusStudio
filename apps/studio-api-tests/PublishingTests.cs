@@ -147,10 +147,10 @@ public sealed class PublishingTests : IAsyncLifetime
 
     /// <summary>
     /// 種別のない Spot は、NexusMobile #84 の承認前は警告にとどめる（E2-5 O-2c）。
-    /// 説明文は #49 が決まるまで公開しない取り決めのため、入っていれば警告する（O-2d）。
+    /// 説明文の警告は外した（#49 は 2026-11-25 にクローズ、決定事項38）。説明文があっても警告しない。
     /// </summary>
     [Fact]
-    public async Task SpotPreview_BlocksMissingKindAndWarnsAboutPendingDescription()
+    public async Task SpotPreview_BlocksMissingKindAndDoesNotWarnAboutDescription()
     {
         var spot = await GetJsonAsync("/api/spots/item?id=mb_2f_cl_002");
         var draft = spot["draft"]!.DeepClone();
@@ -163,7 +163,7 @@ public sealed class PublishingTests : IAsyncLifetime
 
         // 種別の候補は承認済み（2026-11-02）のため、種別のない Spot は公開しない（E2-5 O-2c C4、決定事項33）。
         Assert.Contains("spot_kind_missing", Codes(preview));
-        Assert.Contains("spot_description_pending_supply", Codes(preview, "warning"));
+        Assert.DoesNotContain("spot_description_pending_supply", Codes(preview, "warning"));
 
         var withKind = savedBody["draft"]!.DeepClone();
         withKind["kind"] = "classroom";

@@ -321,13 +321,13 @@ function SpotInspector({ initial }: { initial: SpotDetail }) {
           </option>
         ))}
       </SelectField>
-      {/* 説明文は供給体制（NexusMobile #49）が決まるまで公開しない取り決め（E2-5 O-2d）。入力は止めず、公開確認で警告する。 */}
+      {/* 説明文は NexusMobile E6-6 U-2 の体制で確定したものを入れる（決定事項38。#49 は 2026-11-25 にクローズ）。 */}
       <TextAreaField
         label="説明"
         rows={3}
         value={draft.description ?? ''}
         onChange={(event) => editor.update((current) => ({ ...current, description: event.target.value || null }))}
-        message="説明文の供給体制（NexusMobile #49）が決まるまで公開しない取り決めです。"
+        message="公式資料で確かめた短い説明だけを入れます。根拠が無ければ空のままにします。"
         messageTone="secondary"
       />
       <div className="flex flex-col gap-1">
