@@ -32,11 +32,11 @@ public sealed class ApprovedMapSettingsTests : IDisposable
         """;
 
     /// <summary>
-    /// リポジトリの承認済み設定（2026-11-01 オーナー承認）。値の形が検証器に受け入れられ、出発ノードは経路データ
-    /// （nexus-mobile #16・#39）が揃うまで未記入のため、公開判定はその不足で止まることを確かめる。
+    /// リポジトリの承認済み設定（2026-12-10 オーナー再承認：正式構内地図に合わせた範囲と、出発ノードの正門）。
+    /// 値の形が検証器に受け入れられ、出発ノードが検証器へ渡ることを確かめる。
     /// </summary>
     [Fact]
-    public void RepositorySettingsAreApprovedAndStillLackStartNodes()
+    public void RepositorySettingsAreApprovedWithMainGateStartNode()
     {
         var settings = ApprovedMapSettings.Load(Path.Combine(FindRepositoryRoot(), "deploy/map-validation/approved-settings.json"));
 
@@ -46,11 +46,11 @@ public sealed class ApprovedMapSettingsTests : IDisposable
         Assert.Equal(new GeoOrigin(141.622712, 42.783592), context.EnuOrigin);
         Assert.Equal(5, context.EntranceMaxGapMetres);
         Assert.Equal(2, context.PathDistanceToleranceMetres);
-        Assert.Null(context.StartNodeIds);
+        Assert.Equal(["campus_n_001"], context.StartNodeIds);
 
         var errors = new MapDatasetValidator().Validate(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/map-dataset.json")), context).Errors;
         Assert.DoesNotContain(errors, e => e.Code == "invalid_validation_context");
-        Assert.Contains(errors, e => e.Code == "missing_validation_context" && e.Path == "/context/startNodeIds");
+        Assert.DoesNotContain(errors, e => e.Code == "missing_validation_context" && e.Path == "/context/startNodeIds");
     }
 
     [Fact]
