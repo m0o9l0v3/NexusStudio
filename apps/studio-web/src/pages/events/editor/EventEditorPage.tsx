@@ -39,6 +39,7 @@ import { NoticeBanner } from '../../../ui/NoticeBanner'
 import { StatusLabel } from '../../../ui/StatusLabel'
 import { CommonInfoCard } from './CommonInfoCard'
 import { ConflictPanel } from './ConflictPanel'
+import { previewSyncState } from '../../../preview/syncState'
 import { PreviewPanel, type PreviewSyncState } from './PreviewPanel'
 import { SlotCard } from './SlotCard'
 
@@ -462,12 +463,7 @@ function EventEditor({ initial }: { initial: EventDetail | null }) {
   const publication = publicationBadge(publicationState)
   const live = Boolean(base && isLive(base.publication.state))
   const showSidePanel = !wide || Boolean(conflict) || previewVisible
-  const previewState: PreviewSyncState =
-    base && base.publication.state === 'published' && !dirty
-      ? 'published'
-      : live
-        ? 'publishedWithChanges'
-        : 'unpublished'
+  const previewState: PreviewSyncState = previewSyncState(base?.publication.state, live, dirty)
 
   const saveStatusNode = (() => {
     if (saveState === 'saving') {
