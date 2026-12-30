@@ -21,8 +21,8 @@ namespace StudioApi.Tests;
 /// <summary>Spot の改名（管理コマンド `spot rename`。nexus-mobile E2-5 §5.5 O-3c、決定事項32）。</summary>
 public sealed class SpotRenameTests : IAsyncLifetime
 {
-    private const string OldId = "mb_1f_cl_001";
-    private const string NewId = "mb_1f_cl_002";
+    private const string OldId = "mb_1f_cl_002";
+    private const string NewId = "mb_1f_cl_003";
     private static readonly Guid Occurrence = Guid.Parse("0199a000-0000-7000-8000-000000000001");
     private static readonly Guid Day = Guid.Parse("0199a000-0000-7000-8000-000000000101");
     private static readonly Guid Category = Guid.Parse("0199a000-0000-7000-8000-000000000301");
@@ -336,14 +336,14 @@ public sealed class SpotRenameTests : IAsyncLifetime
         }
 
         await Refused("取り込み済みの下書きではありません", RenameAsync(99, apply: true));
-        await Refused("まだ mb_1f_cl_001 があります", RenameAsync(stillOld.Version, apply: true));
+        await Refused("まだ mb_1f_cl_002 があります", RenameAsync(stillOld.Version, apply: true));
         // 地図の公開は最後に取り込んだ版だけ。それより前の版は、検証で古い版として止まる前に断る。
         await Refused($"より新しい版 v{stillOld.Version} が取り込まれています", RenameAsync(olderRenamed.Version, apply: true));
 
         var renamedMap = await ImportMapAsync(RenameRoom);
         await Refused("公開中ではありません", RenameAsync(renamedMap.Version, apply: true, from: "mb_ent_001"));
         await Refused("予約表にあります", RenameAsync(renamedMap.Version, apply: true, to: "old_cl_001"));
-        await Refused("同じ種別", RenameAsync(renamedMap.Version, apply: true, to: "mb_1f_cl_003"));
+        await Refused("同じ種別", RenameAsync(renamedMap.Version, apply: true, to: "mb_1f_cl_004"));
 
         // 未公開の変更を、改名に紛れて公開しない。
         var current = await GetAsync($"/api/events/{publishedEvent}");

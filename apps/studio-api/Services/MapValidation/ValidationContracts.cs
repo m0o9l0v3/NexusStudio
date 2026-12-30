@@ -3,6 +3,10 @@ namespace StudioApi.Services.MapValidation;
 public sealed record ValidationFinding(string Code, string Path, string Message, string? CanonicalId = null);
 public sealed record DatasetValidationResult(IReadOnlyList<ValidationFinding> Errors, bool PublicationChecksRequested)
 {
+    /// <summary>確認が要るが公開は止めない所見（E1-4 改訂5 §8 の「警告」）。</summary>
+    public IReadOnlyList<ValidationFinding> Warnings { get; init; } = [];
+    /// <summary>判断の材料として示すだけの値（同「情報」）。</summary>
+    public IReadOnlyList<ValidationFinding> Infos { get; init; } = [];
     public bool IsValid => Errors.Count == 0;
     public bool CanPublish => PublicationChecksRequested && IsValid;
 }

@@ -47,6 +47,19 @@ internal static class DatasetGeometry
         return Math.Sqrt(Math.Pow(a.E - b.E, 2) + Math.Pow(a.N - b.N, 2));
     }
 
+    /// <summary>origin のまわりの局所平面（m）に写した形。面の重なりや、はみ出しの長さを測るために使う。</summary>
+    public static Geometry ToMetres(Geometry geometry, GeoOrigin origin)
+    {
+        Coordinate[] Project(Geometry part) => part.Coordinates.Select(c => { var (e, n) = Enu(c, origin); return new Coordinate(e, n); }).ToArray();
+        return geometry switch
+        {
+            Polygon polygon => Factory.CreatePolygon(Factory.CreateLinearRing(Project(polygon.ExteriorRing)),
+                polygon.InteriorRings.Select(r => Factory.CreateLinearRing(Project(r))).ToArray()),
+            LineString line => Factory.CreateLineString(Project(line)),
+            _ => throw new ArgumentException("Only LineString and Polygon are supported.")
+        };
+    }
+
     private static (double E, double N) Enu(Coordinate point, GeoOrigin origin)
     {
         const double semiMajor = 6378137;

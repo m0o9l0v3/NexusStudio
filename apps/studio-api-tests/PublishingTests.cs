@@ -183,7 +183,7 @@ public sealed class PublishingTests : IAsyncLifetime
     {
         var data = JsonNode.Parse(MapImportTests.FixturePayload)!.AsObject();
         var features = data["features"]!.AsArray();
-        var template = features.Single(f => f!["id"]!.GetValue<string>() == "mb_1f_cl_001")!;
+        var template = features.Single(f => f!["id"]!.GetValue<string>() == "mb_1f_cl_002")!;
         foreach (var room in rooms)
         {
             var copy = template.DeepClone();

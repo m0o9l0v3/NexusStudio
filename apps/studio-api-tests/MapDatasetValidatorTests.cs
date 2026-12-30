@@ -20,8 +20,8 @@ public sealed class MapDatasetValidatorTests
         ExpectedPathSeconds = new Dictionary<string, double> { ["campus_e_012"] = 15, ["campus_e_013"] = 25, ["mb_1f_e_001"] = 13 },
         FloorTransforms = new Dictionary<string, FloorTransformEvidence> { ["mb_1f"] = new(.01, 1, 1, 1, .01) },
         // 2.0.0 では spot は目的地Feature（room など）から解決する。ノード ID を spot にしない（E1-4 改訂1 §5）。
-        DatabaseSpots = [new(SpotId, "mb_1f_cl_001", true)],
-        PublishedNavigationSpotIds = ["mb_1f_cl_001"], Aliases = [], OtherReservedCanonicalIds = [], ReservedIds = []
+        DatabaseSpots = [new(SpotId, "mb_1f_cl_002", true)],
+        PublishedNavigationSpotIds = ["mb_1f_cl_002"], Aliases = [], OtherReservedCanonicalIds = [], ReservedIds = []
     };
     private DatasetValidationResult Validate(JsonObject data, DatasetValidationContext? context = null) => _validator.Validate(data.ToJsonString(), context ?? Complete());
     private static void Has(DatasetValidationResult result, string code)
@@ -113,11 +113,11 @@ public sealed class MapDatasetValidatorTests
             case "distance": path["properties"]!["distance_m"] = 1000; break;
             case "seconds": path["properties"]!["estimated_seconds"] = 99; break;
             // GeoJSON payload 契約 2.0.0（nexus-mobile E1-4 改訂1 §12）。
-            case "room_type_mismatch": Feature(data, "mb_1f_cl_001")["properties"]!["room_type"] = "rm"; break;
-            case "room_name": Feature(data, "mb_1f_cl_001")["properties"]!["name"] = "電気装備教室"; break;
+            case "room_type_mismatch": Feature(data, "mb_1f_cl_002")["properties"]!["room_type"] = "rm"; break;
+            case "room_name": Feature(data, "mb_1f_cl_002")["properties"]!["name"] = "電気装備教室"; break;
             case "landmark_name": Feature(data, "campus_lm_001")["properties"]!["name"] = "航空神社"; break;
-            case "access_node_missing": Feature(data, "mb_1f_cl_001")["properties"]!["access_node_id"] = "mb_1f_n_099"; break;
-            case "access_node_junction": Feature(data, "mb_1f_cl_001")["properties"]!["access_node_id"] = "mb_1f_n_004"; break;
+            case "access_node_missing": Feature(data, "mb_1f_cl_002")["properties"]!["access_node_id"] = "mb_1f_n_099"; break;
+            case "access_node_junction": Feature(data, "mb_1f_cl_002")["properties"]!["access_node_id"] = "mb_1f_n_004"; break;
             case "landmark_access_junction": Feature(data, "campus_lm_001")["properties"]!["access_node_id"] = "campus_n_020"; break;
             case "building_access_junction": Feature(data, "mb")["properties"]!["access_node_id"] = "mb_1f_n_004"; break;
         }
@@ -141,7 +141,7 @@ public sealed class MapDatasetValidatorTests
     [Theory]
     [InlineData("mb")]
     [InlineData("mb_ent_001")]
-    [InlineData("mb_1f_cl_001")]
+    [InlineData("mb_1f_cl_002")]
     [InlineData("campus_lm_001")]
     public void SpotResolvingToDestination_IsAccepted(string code)
     {
@@ -231,8 +231,8 @@ public sealed class MapDatasetValidatorTests
     }
 
     [Theory]
-    [InlineData("mb_1f_cl_001", "room", "retired", "reserved_id_retired")]
-    [InlineData("mb_1f_cl_001", "spot", "alias", "reserved_id_alias")]
+    [InlineData("mb_1f_cl_002", "room", "retired", "reserved_id_retired")]
+    [InlineData("mb_1f_cl_002", "spot", "alias", "reserved_id_alias")]
     [InlineData("mb_1f_n_005", "room", "active", "reserved_id_kind_conflict")]
     [InlineData("mb_1f", "building", "active", "reserved_id_kind_conflict")]
     public void ReservedIds_RejectReuseAndKindConflicts(string id, string kind, string state, string code)
@@ -243,7 +243,7 @@ public sealed class MapDatasetValidatorTests
     {
         var result = Validate(Fixture(), Complete() with
         {
-            ReservedIds = [new("mb_1f_cl_001", "spot", "active"), new("mb_1f_cl_001", "room", "active"), new("mb_1f_n_005", "indoor_node", "active"), new("mb_1f", "floor", "active")],
+            ReservedIds = [new("mb_1f_cl_002", "spot", "active"), new("mb_1f_cl_002", "room", "active"), new("mb_1f_n_005", "indoor_node", "active"), new("mb_1f", "floor", "active")],
         });
         Assert.True(result.CanPublish, string.Join("\n", result.Errors));
     }
@@ -282,7 +282,7 @@ public sealed class MapDatasetValidatorTests
     {
         var data = Fixture();
         var features = Features(data);
-        foreach (var id in new[] { "mb_1f_cl_001", "mb_1f_e_001", "mb_1f_n_005" }) features.Remove(Feature(data, id));
+        foreach (var id in new[] { "mb_1f_cl_002", "mb_1f_e_001", "mb_1f_n_005" }) features.Remove(Feature(data, id));
         Feature(data, "mb_1f_n_004")["geometry"]!["coordinates"] = Feature(data, "mb_ent_001")["geometry"]!["coordinates"]!.DeepClone();
         return data;
     }

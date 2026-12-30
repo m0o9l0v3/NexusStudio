@@ -44,7 +44,7 @@ API はこのファイルを設定キー `MapValidation:ApprovedSettingsFile`（
 |---|---|---|
 | `expectedPathSeconds` | 各 `walking_path` の ID → 元データの所要時間（秒）。GeoJSON の `estimated_seconds` と一致しなければ `path_seconds_mismatch` | — |
 | `floorTransforms` | 各フロアの ID → 座標変換の検証結果（`roundTripMaxMetres`・`fitRmsMetres`・`fitMaxMetres`・`checkMaxMetres`・`roundingMaxMetres`、m） | E1-5：0.05・2・3・3・0.10 |
-| `floorsWithoutTransform`（任意） | 座標変換をしていないフロアの ID の配列。ここに書いたフロアには `floorTransforms` を求めない。部屋・屋内経路が無く、屋内ノードがすべて正式入口と同じ座標のフロアだけ書ける（違えば `transform_exemption_invalid`、`floorTransforms` と重なれば `transform_exemption_conflict`。決定事項37） | — |
+| `floorsWithoutTransform`（任意） | 座標変換をしていないフロアの ID の配列。ここに書いたフロアには `floorTransforms` を求めない。部屋・屋内経路・屋内の形（外形・区画・開口）が無く、屋内ノードがすべて正式入口と同じ座標のフロアだけ書ける（違えば `transform_exemption_invalid`、`floorTransforms` と重なれば `transform_exemption_conflict`。決定事項37） | — |
 
 いずれも地図を作った変換工程（nexus-mobile の map-dataset CLI など）の出力から得る値で、Studio は値を作らない。
 
@@ -66,6 +66,20 @@ dotnet run -- map import --file <GeoJSON> --evidence <根拠の JSON>   # --evid
 ```
 
 `expectedPathSeconds`・`floorTransforms` の2つの項目と、各フロアの5つの値は必須（`floorTransforms` は空のオブジェクトでもよい）。`floorsWithoutTransform` は任意。未知の項目・数を文字列で書いたもの・地図に無い経路やフロアの ID は取り込みで拒否する。値が地図と一致するか・上限内かは公開判定で調べる。
+
+## 屋内の階（payload 契約 2.2.0）
+
+階の外形（`floor_outline`）・区画（`indoor_area`）・開口（`opening`）・階段（`indoor_transition`）は nexus-mobile `docs/decisions/E1-4-r5-indoor-features.md` §8 のとおり検査する。契約 2.0.0 の地図も引き続き取り込み・公開・復旧できる。階段の所要時間は、根拠の `expectedPathSeconds` では照合しない（`walking_path` だけ）。
+
+| 扱い | 検査（公開確認では `map_` を付けたコード） |
+|---|---|
+| 取り込みと公開を止める | 参照・階・建物の不一致（`undefined_reference`・`reference_type_mismatch`・`parent_id_mismatch`）、高さの不足と代表入口の階が 0 でないこと（`missing_floor_height`・`primary_entrance_floor_height`）、外形の不足・重複（`missing_floor_outline`・`duplicate_floor_outline`）、同じ部屋の区画の重複（`duplicate_room_area`）、階段の両端・向き・段数（`transition_node_kind`・`transition_same_floor`・`transition_direction`・`path_endpoint_mismatch`・`segment_count_mismatch`・`stairs_without_steps`） |
+| 要確認（公開は止めない） | 階段に使われていない `transition` のノード（`unused_transition_node`）、外形からのはみ出し（`area_outside_floor_outline`）、区画の重なり（`areas_overlap`）、区画の境界から離れた開口（`opening_off_area_boundary`） |
+| 情報 | 1段の高さの計算値（`stair_step_height`）、調べた範囲だけの外形（`partial_floor_outline`） |
+
+- 形のずれは、座標を小数6桁に丸めるだけで生じうる 0.15 m を超えたときに、大きさを添えて示す。これは許容値ではない。許容値と1段の高さの範囲は、実測後にオーナーが決める。
+- 地下1階の部屋8件（`mb_1f_cl_001`・`mb_1f_rm_001`〜`005`・`mb_1f_wc_001`・`002`）は、ID を変えずに所属する階だけを `mb_b1f` にする。契約 2.0.0 の地図でも `mb_1f` には置けない。ほかの部屋・ノードに例外は無い。
+- 2.2.0 の地図を公開する前に、移行 `AddIndoorEntityKinds` を DB に適用する。未適用だと、新しい種別の ID を予約表に登録できず公開が失敗する。
 
 ## C. 公開
 

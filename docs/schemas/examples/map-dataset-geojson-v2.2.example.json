@@ -1,0 +1,835 @@
+{
+  "type": "FeatureCollection",
+  "nexus": {
+    "schema_version": "2.2.0",
+    "floors": [
+      {
+        "id": "mb_1f",
+        "building_id": "mb",
+        "name": "1階",
+        "relative_height_m": 0
+      },
+      {
+        "id": "mb_2f",
+        "building_id": "mb",
+        "name": "2階",
+        "relative_height_m": 1.8
+      },
+      {
+        "id": "mb_b1f",
+        "building_id": "mb",
+        "name": "地下1階",
+        "relative_height_m": -1.6
+      }
+    ]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "mb",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681, 42.771],
+            [141.682, 42.771],
+            [141.682, 42.772],
+            [141.681, 42.772],
+            [141.681, 42.771]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "building",
+        "name": "教室棟"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "campus_n_020",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.6808, 42.7714]
+      },
+      "properties": {
+        "feature_type": "outdoor_node",
+        "scope": "campus",
+        "node_kind": "junction"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "campus_n_021",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681, 42.7714]
+      },
+      "properties": {
+        "feature_type": "outdoor_node",
+        "scope": "campus",
+        "node_kind": "entrance_approach"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "campus_e_012",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.6808, 42.7714],
+          [141.681, 42.7714]
+        ]
+      },
+      "properties": {
+        "feature_type": "walking_path",
+        "scope": "campus",
+        "from_node_id": "campus_n_020",
+        "to_node_id": "campus_n_021",
+        "path_kind": "walkway",
+        "bidirectional": true,
+        "accessibility": "accessible",
+        "distance_m": 16.4,
+        "estimated_seconds": 15
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_ol_001",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681, 42.771355],
+            [141.681171, 42.771355],
+            [141.681171, 42.771445],
+            [141.681, 42.771445],
+            [141.681, 42.771355]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "floor_outline",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "coverage": "full"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_sp_001",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681, 42.771355],
+            [141.681122, 42.771355],
+            [141.681122, 42.771445],
+            [141.681, 42.771445],
+            [141.681, 42.771355]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "area_kind": "corridor"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_sp_002",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681122, 42.7714],
+            [141.681171, 42.7714],
+            [141.681171, 42.771445],
+            [141.681122, 42.771445],
+            [141.681122, 42.7714]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "area_kind": "stairs"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_sp_003",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681122, 42.771355],
+            [141.681171, 42.771355],
+            [141.681171, 42.7714],
+            [141.681122, 42.7714],
+            [141.681122, 42.771355]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "area_kind": "stairs"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_sp_004",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681012, 42.771427],
+            [141.681024, 42.771427],
+            [141.681024, 42.771436],
+            [141.681012, 42.771436],
+            [141.681012, 42.771427]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "area_kind": "fixture",
+        "name": "自動販売機"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_op_001",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681, 42.771391],
+          [141.681, 42.771409]
+        ]
+      },
+      "properties": {
+        "feature_type": "opening",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "opening_kind": "door",
+        "area_ids": ["mb_1f_sp_001"]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_op_002",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681122, 42.771405],
+          [141.681122, 42.771423]
+        ]
+      },
+      "properties": {
+        "feature_type": "opening",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "opening_kind": "passage",
+        "area_ids": ["mb_1f_sp_001", "mb_1f_sp_002"]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_op_003",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681122, 42.771377],
+          [141.681122, 42.771395]
+        ]
+      },
+      "properties": {
+        "feature_type": "opening",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "opening_kind": "passage",
+        "area_ids": ["mb_1f_sp_001", "mb_1f_sp_003"]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_n_001",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681018, 42.7714]
+      },
+      "properties": {
+        "feature_type": "indoor_node",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "node_kind": "junction"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_n_002",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681122, 42.771414]
+      },
+      "properties": {
+        "feature_type": "indoor_node",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "node_kind": "transition"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_n_003",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681122, 42.771386]
+      },
+      "properties": {
+        "feature_type": "indoor_node",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "node_kind": "transition"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_e_001",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681018, 42.7714],
+          [141.681122, 42.771414]
+        ]
+      },
+      "properties": {
+        "feature_type": "walking_path",
+        "scope": "indoor",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "from_node_id": "mb_1f_n_001",
+        "to_node_id": "mb_1f_n_002",
+        "path_kind": "corridor",
+        "bidirectional": true,
+        "accessibility": "accessible",
+        "distance_m": 8.7,
+        "estimated_seconds": 8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_e_002",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681018, 42.7714],
+          [141.681122, 42.771386]
+        ]
+      },
+      "properties": {
+        "feature_type": "walking_path",
+        "scope": "indoor",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "from_node_id": "mb_1f_n_001",
+        "to_node_id": "mb_1f_n_003",
+        "path_kind": "corridor",
+        "bidirectional": true,
+        "accessibility": "accessible",
+        "distance_m": 8.7,
+        "estimated_seconds": 8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_ent_001",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681, 42.7714]
+      },
+      "properties": {
+        "feature_type": "formal_entrance",
+        "building_id": "mb",
+        "floor_id": "mb_1f",
+        "outside_node_id": "campus_n_021",
+        "inside_node_id": "mb_1f_n_001",
+        "is_primary": true,
+        "accessibility": "accessible",
+        "name": "正面入口"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_ol_001",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681, 42.771355],
+            [141.681171, 42.771355],
+            [141.681171, 42.771508],
+            [141.681, 42.771508],
+            [141.681, 42.771355]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "floor_outline",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "coverage": "full"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_sp_001",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681, 42.7714],
+            [141.681122, 42.7714],
+            [141.681122, 42.771445],
+            [141.681, 42.771445],
+            [141.681, 42.7714]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "area_kind": "corridor"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_sp_002",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681122, 42.7714],
+            [141.681171, 42.7714],
+            [141.681171, 42.771445],
+            [141.681122, 42.771445],
+            [141.681122, 42.7714]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "area_kind": "stairs"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_sp_003",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681, 42.771445],
+            [141.681122, 42.771445],
+            [141.681122, 42.771508],
+            [141.681, 42.771508],
+            [141.681, 42.771445]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "area_kind": "room",
+        "room_id": "mb_2f_cl_002"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_sp_004",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681, 42.771355],
+            [141.681122, 42.771355],
+            [141.681122, 42.7714],
+            [141.681, 42.7714],
+            [141.681, 42.771355]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "area_kind": "non_public"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_op_001",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681049, 42.771445],
+          [141.681073, 42.771445]
+        ]
+      },
+      "properties": {
+        "feature_type": "opening",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "opening_kind": "door",
+        "area_ids": ["mb_2f_sp_001", "mb_2f_sp_003"]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_op_002",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681122, 42.771423],
+          [141.681122, 42.771441]
+        ]
+      },
+      "properties": {
+        "feature_type": "opening",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "opening_kind": "passage",
+        "area_ids": ["mb_2f_sp_001", "mb_2f_sp_002"]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_n_001",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681122, 42.771432]
+      },
+      "properties": {
+        "feature_type": "indoor_node",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "node_kind": "transition"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_n_002",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681061, 42.771441]
+      },
+      "properties": {
+        "feature_type": "indoor_node",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "node_kind": "destination"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_e_001",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681122, 42.771432],
+          [141.681061, 42.771441]
+        ]
+      },
+      "properties": {
+        "feature_type": "walking_path",
+        "scope": "indoor",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "from_node_id": "mb_2f_n_001",
+        "to_node_id": "mb_2f_n_002",
+        "path_kind": "corridor",
+        "bidirectional": true,
+        "accessibility": "accessible",
+        "distance_m": 5.1,
+        "estimated_seconds": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_2f_cl_002",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681061, 42.771477]
+      },
+      "properties": {
+        "feature_type": "room",
+        "building_id": "mb",
+        "floor_id": "mb_2f",
+        "room_type": "cl",
+        "access_node_id": "mb_2f_n_002"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_b1f_ol_001",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681, 42.77131],
+            [141.681171, 42.77131],
+            [141.681171, 42.7714],
+            [141.681, 42.7714],
+            [141.681, 42.77131]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "floor_outline",
+        "building_id": "mb",
+        "floor_id": "mb_b1f",
+        "coverage": "partial"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_b1f_sp_001",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681, 42.771355],
+            [141.681122, 42.771355],
+            [141.681122, 42.7714],
+            [141.681, 42.7714],
+            [141.681, 42.771355]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_b1f",
+        "area_kind": "corridor"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_b1f_sp_002",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681122, 42.771355],
+            [141.681171, 42.771355],
+            [141.681171, 42.7714],
+            [141.681122, 42.7714],
+            [141.681122, 42.771355]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_b1f",
+        "area_kind": "stairs"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_b1f_sp_003",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [141.681, 42.77131],
+            [141.681061, 42.77131],
+            [141.681061, 42.771355],
+            [141.681, 42.771355],
+            [141.681, 42.77131]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_area",
+        "building_id": "mb",
+        "floor_id": "mb_b1f",
+        "area_kind": "toilet",
+        "room_id": "mb_1f_wc_002"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_b1f_op_001",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681024, 42.771355],
+          [141.681037, 42.771355]
+        ]
+      },
+      "properties": {
+        "feature_type": "opening",
+        "building_id": "mb",
+        "floor_id": "mb_b1f",
+        "opening_kind": "door",
+        "area_ids": ["mb_b1f_sp_001", "mb_b1f_sp_003"]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_b1f_op_002",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681122, 42.771359],
+          [141.681122, 42.771377]
+        ]
+      },
+      "properties": {
+        "feature_type": "opening",
+        "building_id": "mb",
+        "floor_id": "mb_b1f",
+        "opening_kind": "passage",
+        "area_ids": ["mb_b1f_sp_001", "mb_b1f_sp_002"]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_b1f_n_001",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681122, 42.771368]
+      },
+      "properties": {
+        "feature_type": "indoor_node",
+        "building_id": "mb",
+        "floor_id": "mb_b1f",
+        "node_kind": "transition"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_b1f_n_002",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681031, 42.771359]
+      },
+      "properties": {
+        "feature_type": "indoor_node",
+        "building_id": "mb",
+        "floor_id": "mb_b1f",
+        "node_kind": "destination"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_b1f_e_001",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681122, 42.771368],
+          [141.681031, 42.771359]
+        ]
+      },
+      "properties": {
+        "feature_type": "walking_path",
+        "scope": "indoor",
+        "building_id": "mb",
+        "floor_id": "mb_b1f",
+        "from_node_id": "mb_b1f_n_001",
+        "to_node_id": "mb_b1f_n_002",
+        "path_kind": "corridor",
+        "bidirectional": true,
+        "accessibility": "accessible",
+        "distance_m": 7.5,
+        "estimated_seconds": 7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_1f_wc_002",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [141.681031, 42.771332]
+      },
+      "properties": {
+        "feature_type": "room",
+        "building_id": "mb",
+        "floor_id": "mb_b1f",
+        "room_type": "wc",
+        "access_node_id": "mb_b1f_n_002"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_tr_001",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681122, 42.771414],
+          [141.681147, 42.771414],
+          [141.681147, 42.771432],
+          [141.681122, 42.771432]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_transition",
+        "building_id": "mb",
+        "transition_kind": "stairs",
+        "from_node_id": "mb_1f_n_002",
+        "to_node_id": "mb_2f_n_001",
+        "bidirectional": true,
+        "accessibility": "not_accessible",
+        "distance_m": 6.1,
+        "estimated_seconds": 9,
+        "width_m": 1.8,
+        "segments": [
+          { "step_count": 6 },
+          { "step_count": 0 },
+          { "step_count": 5 }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mb_tr_002",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [141.681122, 42.771368],
+          [141.681147, 42.771368],
+          [141.681147, 42.771386],
+          [141.681122, 42.771386]
+        ]
+      },
+      "properties": {
+        "feature_type": "indoor_transition",
+        "building_id": "mb",
+        "transition_kind": "stairs",
+        "from_node_id": "mb_b1f_n_001",
+        "to_node_id": "mb_1f_n_003",
+        "bidirectional": true,
+        "accessibility": "not_accessible",
+        "distance_m": 6.1,
+        "estimated_seconds": 9,
+        "width_m": 1.8,
+        "segments": [
+          { "step_count": 5 },
+          { "step_count": 0 },
+          { "step_count": 5 }
+        ]
+      }
+    }
+  ]
+}

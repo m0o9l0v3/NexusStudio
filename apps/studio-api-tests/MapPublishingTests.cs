@@ -134,9 +134,40 @@ public sealed class MapPublishingTests : IAsyncLifetime
         Assert.NotNull(stored.PublishedAt);
         var reservations = await WithDbAsync(db => db.IdReservations.AsNoTracking().ToListAsync());
         Assert.Contains(reservations, r => (r.Id, r.EntityKind, r.State) == ("mb_1f", IdEntityKind.Floor, IdReservationState.Active));
-        Assert.Contains(reservations, r => (r.Id, r.EntityKind) == ("mb_1f_cl_001", IdEntityKind.Room));
+        Assert.Contains(reservations, r => (r.Id, r.EntityKind) == ("mb_1f_cl_002", IdEntityKind.Room));
         Assert.Contains(reservations, r => (r.Id, r.EntityKind) == ("campus_e_012", IdEntityKind.WalkingPath));
         Assert.Equal(13, reservations.Count);
+    }
+
+    /// <summary>屋内の形を含む地図（契約 2.2.0）の公開。新しい種別の ID も予約表に残り、2.0.0 の地図へ復旧できる。</summary>
+    [Fact]
+    public async Task PublishingIndoorMap_ShowsNoticesRegistersNewKindsAndCanBeRolledBack()
+    {
+        var outdoor = await ImportAsync(MapImportTests.FixturePayload);
+        await PreviewAndPublishAsync(Entry("map", "map", revisionId: outdoor.Id));
+
+        var data = JsonNode.Parse(IndoorMapValidationTests.FixturePayload)!.AsObject();
+        Feature(data, "mb_2f_n_002")["properties"]!["node_kind"] = "transition";
+        Feature(data, "mb_2f_cl_002")["properties"]!.AsObject().Remove("access_node_id");
+        var indoor = await ImportAsync(data.ToJsonString(), IndoorMapValidationTests.Evidence);
+        var preview = await PreviewAsync(Entry("map", "map", revisionId: indoor.Id));
+        Assert.Equal(["map_unused_transition_node"], Codes(preview, "warning").Where(c => c.StartsWith("map_", StringComparison.Ordinal)));
+        Assert.Equal(["map_partial_floor_outline", "map_stair_step_height", "map_stair_step_height"], Codes(preview, "info").Order(StringComparer.Ordinal));
+        await PreviewAndPublishAsync(Entry("map", "map", revisionId: indoor.Id));
+
+        var reservations = await WithDbAsync(db => db.IdReservations.AsNoTracking().ToListAsync());
+        foreach (var expected in new[] { ("mb_2f_ol_001", "floor_outline"), ("mb_2f_sp_001", "indoor_area"), ("mb_2f_op_001", "opening"), ("mb_tr_001", "indoor_transition"), ("mb_1f_wc_002", "room") })
+            Assert.Contains(reservations, r => (r.Id, r.EntityKind) == expected);
+
+        // 地下1階の部屋は、ID が mb_1f_ のままでも mb_b1f の部屋として配信する（E1-4 改訂5 §6）。
+        var spotRevision = await AddSpotAsync("mb_1f_wc_002", "女子トイレ");
+        await PreviewAndPublishAsync(Entry("spot", "mb_1f_wc_002", revisionId: spotRevision));
+        var (_, bundle) = await CurrentBundleAsync();
+        Assert.Equal("mb_b1f", bundle["spots"]!.AsArray().Single()!["placement"]!["floor_id"]!.GetValue<string>());
+
+        await PreviewAndPublishAsync(Entry("spot", "mb_1f_wc_002", "withdraw"));
+        await PreviewAndPublishAsync(Entry("map", "map", "restore", outdoor.Id));
+        Assert.Equal("2.0.0", (await CurrentBundleAsync()).Payload["map"]!["geojson"]!["nexus"]!["schema_version"]!.GetValue<string>());
     }
 
     [Fact]
@@ -204,8 +235,8 @@ public sealed class MapPublishingTests : IAsyncLifetime
     {
         var dataset = await ImportAsync(MapImportTests.FixturePayload);
         await PreviewAndPublishAsync(Entry("map", "map", revisionId: dataset.Id));
-        var spotRevision = await AddSpotAsync("mb_1f_cl_001");
-        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_001", revisionId: spotRevision));
+        var spotRevision = await AddSpotAsync("mb_1f_cl_002");
+        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_002", revisionId: spotRevision));
 
         // 公開中の Spot が使っている地図は取り下げられない。
         Assert.Contains("map_in_use", Codes(await PreviewAsync(Entry("map", "map", "withdraw"))));
@@ -213,7 +244,7 @@ public sealed class MapPublishingTests : IAsyncLifetime
         // 公開中の Spot の目的地が無い版は公開できない。
         var data = JsonNode.Parse(MapImportTests.FixturePayload)!.AsObject();
         var features = data["features"]!.AsArray();
-        features.Remove(features.Single(f => f!["id"]!.GetValue<string>() == "mb_1f_cl_001"));
+        features.Remove(features.Single(f => f!["id"]!.GetValue<string>() == "mb_1f_cl_002"));
         var withoutRoom = await ImportAsync(data.ToJsonString());
         Assert.Contains("map_undefined_navigation_id", Codes(await PreviewAsync(Entry("map", "map", revisionId: withoutRoom.Id))));
     }
@@ -253,16 +284,16 @@ public sealed class MapPublishingTests : IAsyncLifetime
         await WithDbAsync(async db =>
         {
             new StudioApi.Publishing.IdReservationLedger(db, await StudioApi.Publishing.IdReservationSnapshot.LoadAsync(db), TimeProvider.System)
-                .AddAlias("old_cl_001", "mb_1f_cl_001", IdEntityKind.Spot, IdReservationSource.Import, null);
+                .AddAlias("old_cl_001", "mb_1f_cl_002", IdEntityKind.Spot, IdReservationSource.Import, null);
             return await db.SaveChangesAsync();
         });
-        var spotRevision = await AddSpotAsync("mb_1f_cl_001");
-        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_001", revisionId: spotRevision));
+        var spotRevision = await AddSpotAsync("mb_1f_cl_002");
+        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_002", revisionId: spotRevision));
 
         var (second, withSpot) = await CurrentBundleAsync();
         Assert.True(second.BundleVersion > first.BundleVersion);
         var spot = withSpot["spots"]!.AsArray().Single()!;
-        Assert.Equal("mb_1f_cl_001", spot["id"]!.GetValue<string>());
+        Assert.Equal("mb_1f_cl_002", spot["id"]!.GetValue<string>());
         Assert.Equal("1A教室", spot["name"]!.GetValue<string>());
         Assert.Equal("classroom", spot["kind"]!.GetValue<string>());
         Assert.Equal(["1A"], spot["search_aliases"]!.AsArray().Select(a => a!.GetValue<string>()));
@@ -270,10 +301,10 @@ public sealed class MapPublishingTests : IAsyncLifetime
             { "feature_type": "room", "building_id": "mb", "floor_id": "mb_1f", "point": [141.6813, 42.7715], "access_node_id": "mb_1f_n_005" }
             """), spot["placement"]));
         var alias = withSpot["id_aliases"]!.AsArray().Single()!;
-        Assert.Equal(("old_cl_001", "mb_1f_cl_001"), (alias["alias"]!.GetValue<string>(), alias["canonical_id"]!.GetValue<string>()));
+        Assert.Equal(("old_cl_001", "mb_1f_cl_002"), (alias["alias"]!.GetValue<string>(), alias["canonical_id"]!.GetValue<string>()));
 
         // すべての spot を取り下げても bundle は消さず、空の spots の版を作る（§3.3 の4）。
-        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_001", "withdraw"));
+        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_002", "withdraw"));
         var (third, withdrawn) = await CurrentBundleAsync();
         Assert.True(third.BundleVersion > second.BundleVersion);
         Assert.Empty(withdrawn["spots"]!.AsArray());
@@ -287,14 +318,14 @@ public sealed class MapPublishingTests : IAsyncLifetime
     {
         var dataset = await ImportAsync(MapImportTests.FixturePayload);
         await PreviewAndPublishAsync(Entry("map", "map", revisionId: dataset.Id));
-        var original = await AddSpotAsync("mb_1f_cl_001");
-        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_001", revisionId: original));
-        var renamed = await AddSpotAsync("mb_1f_cl_001", "1A教室（改称）");
-        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_001", revisionId: renamed));
+        var original = await AddSpotAsync("mb_1f_cl_002");
+        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_002", revisionId: original));
+        var renamed = await AddSpotAsync("mb_1f_cl_002", "1A教室（改称）");
+        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_002", revisionId: renamed));
         var (before, changed) = await CurrentBundleAsync();
         Assert.Equal("1A教室（改称）", changed["spots"]![0]!["name"]!.GetValue<string>());
 
-        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_001", "restore", original));
+        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_002", "restore", original));
 
         var (after, restored) = await CurrentBundleAsync();
         Assert.True(after.BundleVersion > before.BundleVersion);
@@ -308,8 +339,8 @@ public sealed class MapPublishingTests : IAsyncLifetime
     {
         var dataset = await ImportAsync(MapImportTests.FixturePayload);
         await PreviewAndPublishAsync(Entry("map", "map", revisionId: dataset.Id));
-        var spotRevision = await AddSpotAsync("mb_1f_cl_001");
-        var preview = await PreviewAsync(Entry("spot", "mb_1f_cl_001", revisionId: spotRevision));
+        var spotRevision = await AddSpotAsync("mb_1f_cl_002");
+        var preview = await PreviewAsync(Entry("spot", "mb_1f_cl_002", revisionId: spotRevision));
         Assert.Empty(Codes(preview));
 
         // 次の Release の番号の bundle を先に置き、射影の書き込みだけを失敗させる。
@@ -347,7 +378,7 @@ public sealed class MapPublishingTests : IAsyncLifetime
         // 失敗の原因が射影の書き込みだけだったことを確かめる：置いた bundle を除けば同じ内容で公開できる。
         // （アプリは bundle の削除を拒否するため、試験の後片付けとして直接消す）
         Assert.Equal(1, await WithDbAsync(db => db.ParticipantBundles.Where(b => b.BundleVersion == releases + 1).ExecuteDeleteAsync()));
-        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_001", revisionId: spotRevision));
+        await PreviewAndPublishAsync(Entry("spot", "mb_1f_cl_002", revisionId: spotRevision));
     }
 
     /// <summary>建物の Spot の名称と地図の建物名の食い違いは警告し、公開は止めない（nexus-mobile E2-5 O-1c）。</summary>
