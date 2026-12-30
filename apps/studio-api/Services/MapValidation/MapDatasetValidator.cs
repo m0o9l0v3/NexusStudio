@@ -6,7 +6,7 @@ using NetTopologySuite.Geometries;
 namespace StudioApi.Services.MapValidation;
 
 /// <summary>Pure validator for E2-2. No persistence, publication, source rewriting, or network access.</summary>
-public sealed class MapDatasetValidator
+public sealed partial class MapDatasetValidator
 {
     private static readonly Lazy<JsonSchema> Schema = new(() =>
     {
@@ -19,9 +19,12 @@ public sealed class MapDatasetValidator
     {
         context ??= new();
         var errors = new List<ValidationFinding>();
+        var warnings = new List<ValidationFinding>();
+        var infos = new List<ValidationFinding>();
         void Error(string code, string path, string message, string? id = null) => errors.Add(new(code, path, message, id));
-        DatasetValidationResult Result() => new(errors.Distinct().OrderBy(e => e.Path, StringComparer.Ordinal)
-            .ThenBy(e => e.Code, StringComparer.Ordinal).ThenBy(e => e.CanonicalId, StringComparer.Ordinal).ToArray(), context.ForPublication);
+        static ValidationFinding[] Sorted(List<ValidationFinding> findings) => findings.Distinct().OrderBy(e => e.Path, StringComparer.Ordinal)
+            .ThenBy(e => e.Code, StringComparer.Ordinal).ThenBy(e => e.CanonicalId, StringComparer.Ordinal).ToArray();
+        DatasetValidationResult Result() => new(Sorted(errors), context.ForPublication) { Warnings = Sorted(warnings), Infos = Sorted(infos) };
         if (payload is null || Encoding.UTF8.GetByteCount(payload) > 8 * 1024 * 1024)
         {
             Error("invalid_payload_size", "", "payload は8MiB以下のJSON文字列が必要です。");
@@ -44,7 +47,7 @@ public sealed class MapDatasetValidator
             }
 
             var root = document.RootElement;
-            var floors = new Dictionary<string, (string Building, string Path)>(StringComparer.Ordinal);
+            var floors = new Dictionary<string, Floor>(StringComparer.Ordinal);
             var features = new Dictionary<string, Feature>(StringComparer.Ordinal);
             var ids = new HashSet<string>(StringComparer.Ordinal);
             var floorIndex = 0;
@@ -54,7 +57,7 @@ public sealed class MapDatasetValidator
                 var building = Text(floor, "building_id");
                 var path = $"/nexus/floors/{floorIndex++}";
                 if (!ids.Add(id)) Error("duplicate_canonical_id", path + "/id", "canonical IDが重複しています。", id);
-                floors.TryAdd(id, (building, path));
+                floors.TryAdd(id, new(building, path, floor.TryGetProperty("relative_height_m", out var height) ? height.GetDouble() : null));
                 if (!id.StartsWith(building + "_", StringComparison.Ordinal)) Error("parent_id_mismatch", path, "フロアIDと建物IDが一致しません。", id);
             }
             var index = 0;
@@ -93,15 +96,26 @@ public sealed class MapDatasetValidator
                 {
                     var buildingId = buildingValue.GetString()!;
                     Reference(f, "building_id", "building");
-                    var floorId = Text(p, "floor_id");
-                    if (!floors.TryGetValue(floorId, out var floor)) Error("undefined_reference", f.Path + "/properties/floor_id", "フロアが存在しません。", f.Id);
-                    else if (floor.Building != buildingId) Error("parent_id_mismatch", f.Path, "フロアと建物の所属が一致しません。", f.Id);
+                    // 階段の遷移は2つの階にまたがるため floor_id を持たない（E1-4 改訂5 §5.4）。
+                    var floorId = f.Type == "indoor_transition" ? "" : Text(p, "floor_id");
+                    if (f.Type != "indoor_transition")
+                    {
+                        if (!floors.TryGetValue(floorId, out var floor)) Error("undefined_reference", f.Path + "/properties/floor_id", "フロアが存在しません。", f.Id);
+                        else if (floor.Building != buildingId) Error("parent_id_mismatch", f.Path, "フロアと建物の所属が一致しません。", f.Id);
+                    }
+                    if (BasementRoomIds.Contains(f.Id) && floorId != BasementFloorId)
+                        Error("parent_id_mismatch", f.Path + "/properties/floor_id", $"この部屋は地下1階にあります。floor_id は {BasementFloorId} が必要です。", f.Id);
                     var prefix = f.Type switch
                     {
                         "formal_entrance" => buildingId + "_ent_",
                         "walking_path" => floorId + "_e_",
                         // 部屋IDの {floor_id}_{room_type} 部分（nexus-mobile E1-7、E1-4 改訂1 §12 の1）。
-                        "room" => floorId + "_" + Text(p, "room_type") + "_",
+                        // 地下1階の8件は、ID だけ mb_1f_ のまま使う（E1-4 改訂5 §6）。
+                        "room" => (BasementRoomIds.Contains(f.Id) ? "mb_1f" : floorId) + "_" + Text(p, "room_type") + "_",
+                        "floor_outline" => floorId + "_ol_",
+                        "indoor_area" => floorId + "_sp_",
+                        "opening" => floorId + "_op_",
+                        "indoor_transition" => buildingId + "_tr_",
                         _ => floorId + "_n_",
                     };
                     if (!f.Id.StartsWith(prefix, StringComparison.Ordinal)) Error("parent_id_mismatch", f.Path + "/id", "IDと所属の接頭辞が一致しません。", f.Id);
@@ -142,6 +156,9 @@ public sealed class MapDatasetValidator
                         Error("path_endpoint_mismatch", f.Path + "/geometry", "経路端点が接続ノードの座標と一致しません。", f.Id);
                 }
             }
+            CheckIndoor(features, floors, Error);
+            NoteIndoor(features, floors, Text(root.GetProperty("nexus"), "schema_version") != "2.0.0",
+                (code, path, message, id) => warnings.Add(new(code, path, message, id)), (code, path, message, id) => infos.Add(new(code, path, message, id)));
             CheckGraph(features, context, Error);
             CheckIdentities(ids, features, context, Error);
             CheckReservations(floors.ToDictionary(f => f.Key, f => f.Value.Path, StringComparer.Ordinal), features, context, Error);
@@ -150,13 +167,7 @@ public sealed class MapDatasetValidator
                 Error("empty_navigation_graph", "/features", "公開用の経路ノードがありません。");
             return Result();
 
-            Feature? Reference(Feature f, string property, string expected)
-            {
-                var id = Text(f.Properties, property);
-                if (!features.TryGetValue(id, out var target)) { Error("undefined_reference", f.Path + "/properties/" + property, "参照先が存在しません。", f.Id); return null; }
-                if (target.Type != expected) { Error("reference_type_mismatch", f.Path + "/properties/" + property, "参照先の種別が一致しません。", f.Id); return null; }
-                return target;
-            }
+            Feature? Reference(Feature f, string property, string expected) => Resolve(features, f, Text(f.Properties, property), property, expected, Error);
         }
 
         void CheckJson(JsonElement value, string path)
@@ -185,10 +196,18 @@ public sealed class MapDatasetValidator
         }
     }
 
+    private sealed record Floor(string Building, string Path, double? Height);
     private sealed record Feature(string Id, string Type, JsonElement Properties, Geometry? Geometry, string Path);
     private static string Text(JsonElement value, string property) => value.GetProperty(property).GetString()!;
     private static bool IsNode(string type) => type is "indoor_node" or "outdoor_node";
     private delegate void AddError(string code, string path, string message, string? id = null);
+
+    private static Feature? Resolve(Dictionary<string, Feature> features, Feature source, string id, string property, string expected, AddError error)
+    {
+        if (!features.TryGetValue(id, out var target)) { error("undefined_reference", source.Path + "/properties/" + property, "参照先が存在しません。", source.Id); return null; }
+        if (target.Type != expected) { error("reference_type_mismatch", source.Path + "/properties/" + property, "参照先の種別が一致しません。", source.Id); return null; }
+        return target;
+    }
 
     private static void CheckGraph(Dictionary<string, Feature> features, DatasetValidationContext context, AddError error)
     {
@@ -204,7 +223,8 @@ public sealed class MapDatasetValidator
         }
         foreach (var f in features.Values)
         {
-            if (f.Type == "walking_path")
+            // 階段の遷移も、階をまたぐ1本の辺として数える（E1-4 改訂5 §8 の6）。
+            if (f.Type is "walking_path" or "indoor_transition")
             {
                 var from = Text(f.Properties, "from_node_id"); var to = Text(f.Properties, "to_node_id");
                 Add(from, to, f);
@@ -372,7 +392,7 @@ public sealed class MapDatasetValidator
                 error("transform_exemption_conflict", "/context/floorsWithoutTransform", "座標変換の検証結果があるフロアを、座標変換なしとしています。", floorId);
             else if (!WithoutLocalGeometry(features, floorId))
                 error("transform_exemption_invalid", "/context/floorsWithoutTransform",
-                    "座標変換なしにできるのは、部屋・屋内経路が無く、屋内ノードがすべて正式入口と同じ座標のフロアだけです。", floorId);
+                    "座標変換なしにできるのは、部屋・屋内経路・屋内の形が無く、屋内ノードがすべて正式入口と同じ座標のフロアだけです。", floorId);
         }
         foreach (var floorId in floorIds)
         {
@@ -391,7 +411,7 @@ public sealed class MapDatasetValidator
         static bool WithoutLocalGeometry(Dictionary<string, Feature> features, string floorId)
         {
             var onFloor = features.Values.Where(f => f.Properties.TryGetProperty("floor_id", out var value) && value.GetString() == floorId).ToList();
-            if (onFloor.Any(f => f.Type is "room" || (f.Type == "walking_path" && Text(f.Properties, "scope") == "indoor"))) return false;
+            if (onFloor.Any(f => f.Type is "room" || IndoorShapeTypes.Contains(f.Type) || (f.Type == "walking_path" && Text(f.Properties, "scope") == "indoor"))) return false;
             var entrances = onFloor.Where(f => f.Type == "formal_entrance").ToList();
             return onFloor.Where(f => f.Type == "indoor_node").All(node => node.Geometry is Point point && entrances.Any(e =>
                 Text(e.Properties, "inside_node_id") == node.Id && e.Geometry is Point at && at.EqualsExact(point)));

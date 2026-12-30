@@ -25,7 +25,7 @@ public class ParticipantBundleInvariantsTests
             }),
         };
         // 目的地の4種別と、取り下げ済み（bundle に含めない）の spot。
-        foreach (var (id, name) in new[] { ("mb", "教室棟"), ("mb_ent_001", "正面入口"), ("mb_1f_cl_001", "1A教室"), ("campus_lm_001", "記念碑") })
+        foreach (var (id, name) in new[] { ("mb", "教室棟"), ("mb_ent_001", "正面入口"), ("mb_1f_cl_002", "1A教室"), ("campus_lm_001", "記念碑") })
         {
             published.Spots[id] = (Guid.NewGuid(), new SpotDraft(name, [], SpotUtilization.Available, "facility"));
         }
@@ -38,7 +38,7 @@ public class ParticipantBundleInvariantsTests
             [new OcDayDraft(DayId, new DateOnly(2027, 8, 1), "10:00", "15:00", OcDayStatus.Normal, null)]));
         published.Events[EventId] = (Guid.NewGuid(), new EventDraft("studio.event/1", "模擬授業", null, CategoryId, OccurrenceId,
         [
-            new EventSlot(Guid.NewGuid(), DayId, "allDay", null, "anytime", "normal", null, [new SlotVenue("mb_1f_cl_001", null)]),
+            new EventSlot(Guid.NewGuid(), DayId, "allDay", null, "anytime", "normal", null, [new SlotVenue("mb_1f_cl_002", null)]),
             new EventSlot(Guid.NewGuid(), DayId, "fixed", new FixedTime("10:30", "11:15"), "atStart", "cancelled", "中止します", [new SlotVenue("mb", "受付")]),
         ]));
         return published;
@@ -56,7 +56,7 @@ public class ParticipantBundleInvariantsTests
         }).ToList());
 
     private static JsonObject Bundle(PublishedSet published)
-        => JsonNode.Parse(ParticipantBundleProjection.Build(published, Reservations(("old_cl_001", "mb_1f_cl_001")), 7, Guid.NewGuid(), DateTimeOffset.UnixEpoch))!.AsObject();
+        => JsonNode.Parse(ParticipantBundleProjection.Build(published, Reservations(("old_cl_001", "mb_1f_cl_002")), 7, Guid.NewGuid(), DateTimeOffset.UnixEpoch))!.AsObject();
 
     private static IReadOnlyList<string> Check(JsonObject bundle, PublishedSet published)
         => ParticipantBundleInvariants.Check(Encoding.UTF8.GetBytes(bundle.ToJsonString()), published);
@@ -68,7 +68,7 @@ public class ParticipantBundleInvariantsTests
     public void ProjectedBundle_SatisfiesTheInvariants()
     {
         var published = Published();
-        var bytes = ParticipantBundleProjection.Build(published, Reservations(("old_cl_001", "mb_1f_cl_001")), 7, Guid.NewGuid(), DateTimeOffset.UnixEpoch);
+        var bytes = ParticipantBundleProjection.Build(published, Reservations(("old_cl_001", "mb_1f_cl_002")), 7, Guid.NewGuid(), DateTimeOffset.UnixEpoch);
         Assert.Empty(ParticipantBundleInvariants.Check(bytes, published));
         ParticipantBundleSchema.AssertValid(bytes);
 
@@ -127,7 +127,7 @@ public class ParticipantBundleInvariantsTests
                 spots.Add(Spot(bundle, "mb").DeepClone());
                 break;
             case "alias_is_floor":
-                aliases.Add(new JsonObject { ["alias"] = "mb_1f", ["canonical_id"] = "mb_1f_cl_001" });
+                aliases.Add(new JsonObject { ["alias"] = "mb_1f", ["canonical_id"] = "mb_1f_cl_002" });
                 break;
             case "alias_target_missing":
                 aliases[0]!["canonical_id"] = "gone";
@@ -137,7 +137,7 @@ public class ParticipantBundleInvariantsTests
                 break;
             case "floor_of_other_building":
                 // 階の所属建物（mb）と placement の建物が食い違う。
-                Spot(bundle, "mb_1f_cl_001")["placement"]!["building_id"] = "mb_other";
+                Spot(bundle, "mb_1f_cl_002")["placement"]!["building_id"] = "mb_other";
                 break;
             case "building_missing":
                 Spot(bundle, "mb")["placement"]!["building_id"] = null;
@@ -149,7 +149,7 @@ public class ParticipantBundleInvariantsTests
                 Spot(bundle, "campus_lm_001")["placement"]!["access_node_id"] = "campus_n_999";
                 break;
             case "point_moved":
-                Spot(bundle, "mb_1f_cl_001")["placement"]!["point"]![0] = 141.0;
+                Spot(bundle, "mb_1f_cl_002")["placement"]!["point"]![0] = 141.0;
                 break;
             case "map_sha":
                 bundle["map"]!["dataset_sha256"] = new string('0', 64);

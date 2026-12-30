@@ -50,8 +50,12 @@ public static class IdEntityKind
     public const string FormalEntrance = "formal_entrance";
     public const string Room = "room";
     public const string Landmark = "landmark";
+    public const string FloorOutline = "floor_outline";
+    public const string IndoorArea = "indoor_area";
+    public const string Opening = "opening";
+    public const string IndoorTransition = "indoor_transition";
 
-    public static readonly string[] All = [Spot, Building, Floor, IndoorNode, OutdoorNode, WalkingPath, FormalEntrance, Room, Landmark];
+    public static readonly string[] All = [Spot, Building, Floor, IndoorNode, OutdoorNode, WalkingPath, FormalEntrance, Room, Landmark, FloorOutline, IndoorArea, Opening, IndoorTransition];
 
     /// <summary>spot と同じ ID を持てる地図の種別（目的地Feature。E2-5 §5.4）。spot はこれらの Feature を同じ ID で参照する。</summary>
     public static readonly IReadOnlySet<string> Destinations = new HashSet<string>(StringComparer.Ordinal) { Building, FormalEntrance, Room, Landmark };

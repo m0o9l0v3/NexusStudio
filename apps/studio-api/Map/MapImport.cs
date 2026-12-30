@@ -92,7 +92,13 @@ public sealed class MapImporter(StudioDbContext db, MapDatasetValidator validato
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         // 公開は Studio の公開確認で行う（取り込みでは公開しない。決定事項31 D1）。
-        return new MapImportResult(true, [message, $"公開確認: /map-data/publish?revision={dataset.Id}"], dataset.Version);
+        var warnings = result.Warnings.Take(MaxReportedErrors).Select(w => $"警告 {w.Code} {w.Path}（{w.CanonicalId}）: {w.Message}").ToList();
+        if (result.Warnings.Count > MaxReportedErrors)
+        {
+            warnings.Add($"警告はほかに{result.Warnings.Count - MaxReportedErrors}件あります。公開確認で確かめてください。");
+        }
+
+        return new MapImportResult(true, [message, .. warnings, $"公開確認: /map-data/publish?revision={dataset.Id}"], dataset.Version);
     }
 }
 

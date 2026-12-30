@@ -18,19 +18,66 @@
           { "$ref": "#/$defs/indoorNodeFeature" },
           { "$ref": "#/$defs/outdoorNodeFeature" },
           { "$ref": "#/$defs/roomFeature" },
-          { "$ref": "#/$defs/landmarkFeature" }
+          { "$ref": "#/$defs/landmarkFeature" },
+          { "$ref": "#/$defs/floorOutlineFeature" },
+          { "$ref": "#/$defs/indoorAreaFeature" },
+          { "$ref": "#/$defs/openingFeature" },
+          { "$ref": "#/$defs/indoorTransitionFeature" }
         ]
       }
     },
     "bbox": { "$ref": "#/$defs/bbox" }
   },
   "additionalProperties": false,
+  "if": {
+    "type": "object",
+    "required": ["nexus"],
+    "properties": {
+      "nexus": {
+        "type": "object",
+        "required": ["schema_version"],
+        "properties": { "schema_version": { "const": "2.0.0" } }
+      }
+    }
+  },
+  "then": { "$ref": "#/$defs/withoutIndoorShapes" },
   "$defs": {
+    "withoutIndoorShapes": {
+      "$comment": "2.0.0 の payload は、2.2.0 で追加した項目と種別を使えない（E1-4 改訂5 §8）。",
+      "type": "object",
+      "properties": {
+        "nexus": {
+          "type": "object",
+          "properties": {
+            "floors": {
+              "type": "array",
+              "items": { "type": "object", "properties": { "relative_height_m": false } }
+            }
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "feature_type": {
+                    "not": { "enum": ["floor_outline", "indoor_area", "opening", "indoor_transition"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "nexusMetadata": {
       "type": "object",
       "required": ["schema_version", "floors"],
       "properties": {
-        "schema_version": { "const": "2.0.0" },
+        "schema_version": { "enum": ["2.0.0", "2.2.0"] },
         "floors": {
           "type": "array",
           "items": { "$ref": "#/$defs/floor" }
@@ -44,7 +91,8 @@
       "properties": {
         "id": { "$ref": "#/$defs/floorId" },
         "building_id": { "$ref": "#/$defs/buildingId" },
-        "name": { "$ref": "#/$defs/displayName" }
+        "name": { "$ref": "#/$defs/displayName" },
+        "relative_height_m": { "type": "number" }
       },
       "additionalProperties": false
     },
@@ -103,6 +151,22 @@
       "type": "string",
       "pattern": "^campus_lm_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})$"
     },
+    "floorOutlineId": {
+      "type": "string",
+      "pattern": "^(?:ab|amh|aptr|ar|ctc_main|ctc2|dh|dvh|hgr_a|hgr_b|lbh|mb|ptb|sab)_(?:[1-9][0-9]*|b[1-9][0-9]*)f_ol_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})$"
+    },
+    "indoorAreaId": {
+      "type": "string",
+      "pattern": "^(?:ab|amh|aptr|ar|ctc_main|ctc2|dh|dvh|hgr_a|hgr_b|lbh|mb|ptb|sab)_(?:[1-9][0-9]*|b[1-9][0-9]*)f_sp_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})$"
+    },
+    "openingId": {
+      "type": "string",
+      "pattern": "^(?:ab|amh|aptr|ar|ctc_main|ctc2|dh|dvh|hgr_a|hgr_b|lbh|mb|ptb|sab)_(?:[1-9][0-9]*|b[1-9][0-9]*)f_op_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})$"
+    },
+    "indoorTransitionId": {
+      "type": "string",
+      "pattern": "^(?:ab|amh|aptr|ar|ctc_main|ctc2|dh|dvh|hgr_a|hgr_b|lbh|mb|ptb|sab)_tr_(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})$"
+    },
     "roomType": {
       "enum": ["cl", "cr", "wc", "rm"]
     },
@@ -146,6 +210,21 @@
         "coordinates": {
           "type": "array",
           "minItems": 2,
+          "items": { "$ref": "#/$defs/position" }
+        },
+        "bbox": { "$ref": "#/$defs/bbox" }
+      },
+      "additionalProperties": false
+    },
+    "twoPointLineStringGeometry": {
+      "type": "object",
+      "required": ["type", "coordinates"],
+      "properties": {
+        "type": { "const": "LineString" },
+        "coordinates": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
           "items": { "$ref": "#/$defs/position" }
         },
         "bbox": { "$ref": "#/$defs/bbox" }
@@ -401,6 +480,162 @@
           "additionalProperties": false
         },
         "bbox": { "$ref": "#/$defs/bbox" }
+      },
+      "additionalProperties": false
+    },
+    "floorOutlineFeature": {
+      "type": "object",
+      "required": ["type", "id", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "id": { "$ref": "#/$defs/floorOutlineId" },
+        "geometry": { "$ref": "#/$defs/polygonGeometry" },
+        "properties": {
+          "type": "object",
+          "required": [
+            "feature_type",
+            "building_id",
+            "floor_id",
+            "coverage"
+          ],
+          "properties": {
+            "feature_type": { "const": "floor_outline" },
+            "building_id": { "$ref": "#/$defs/buildingId" },
+            "floor_id": { "$ref": "#/$defs/floorId" },
+            "coverage": { "enum": ["full", "partial"] }
+          },
+          "additionalProperties": false
+        },
+        "bbox": { "$ref": "#/$defs/bbox" }
+      },
+      "additionalProperties": false
+    },
+    "indoorAreaFeature": {
+      "type": "object",
+      "required": ["type", "id", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "id": { "$ref": "#/$defs/indoorAreaId" },
+        "geometry": { "$ref": "#/$defs/polygonGeometry" },
+        "properties": {
+          "type": "object",
+          "required": [
+            "feature_type",
+            "building_id",
+            "floor_id",
+            "area_kind"
+          ],
+          "properties": {
+            "feature_type": { "const": "indoor_area" },
+            "building_id": { "$ref": "#/$defs/buildingId" },
+            "floor_id": { "$ref": "#/$defs/floorId" },
+            "area_kind": {
+              "enum": ["room", "corridor", "toilet", "stairs", "fixture", "non_public"]
+            },
+            "room_id": { "$ref": "#/$defs/roomId" },
+            "name": { "$ref": "#/$defs/displayName" }
+          },
+          "additionalProperties": false,
+          "dependentSchemas": {
+            "room_id": {
+              "$comment": "room_id は案内する部屋とトイレだけが持つ。名前の正本は Spot 公開版なので name と併記しない（E1-4 改訂5 §5.2）。",
+              "type": "object",
+              "properties": {
+                "area_kind": { "enum": ["room", "toilet"] },
+                "name": false
+              }
+            }
+          }
+        },
+        "bbox": { "$ref": "#/$defs/bbox" }
+      },
+      "additionalProperties": false
+    },
+    "openingFeature": {
+      "type": "object",
+      "required": ["type", "id", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "id": { "$ref": "#/$defs/openingId" },
+        "geometry": { "$ref": "#/$defs/twoPointLineStringGeometry" },
+        "properties": {
+          "type": "object",
+          "required": [
+            "feature_type",
+            "building_id",
+            "floor_id",
+            "opening_kind",
+            "area_ids"
+          ],
+          "properties": {
+            "feature_type": { "const": "opening" },
+            "building_id": { "$ref": "#/$defs/buildingId" },
+            "floor_id": { "$ref": "#/$defs/floorId" },
+            "opening_kind": { "enum": ["door", "passage"] },
+            "area_ids": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/indoorAreaId" }
+            }
+          },
+          "additionalProperties": false
+        },
+        "bbox": { "$ref": "#/$defs/bbox" }
+      },
+      "additionalProperties": false
+    },
+    "indoorTransitionFeature": {
+      "type": "object",
+      "required": ["type", "id", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "id": { "$ref": "#/$defs/indoorTransitionId" },
+        "geometry": { "$ref": "#/$defs/lineStringGeometry" },
+        "properties": {
+          "type": "object",
+          "required": [
+            "feature_type",
+            "building_id",
+            "transition_kind",
+            "from_node_id",
+            "to_node_id",
+            "bidirectional",
+            "accessibility",
+            "distance_m",
+            "estimated_seconds",
+            "width_m",
+            "segments"
+          ],
+          "properties": {
+            "feature_type": { "const": "indoor_transition" },
+            "building_id": { "$ref": "#/$defs/buildingId" },
+            "transition_kind": { "const": "stairs" },
+            "from_node_id": { "$ref": "#/$defs/indoorNodeId" },
+            "to_node_id": { "$ref": "#/$defs/indoorNodeId" },
+            "bidirectional": { "type": "boolean" },
+            "accessibility": { "const": "not_accessible" },
+            "distance_m": { "type": "number", "exclusiveMinimum": 0 },
+            "estimated_seconds": { "type": "number", "exclusiveMinimum": 0 },
+            "width_m": { "type": "number", "exclusiveMinimum": 0 },
+            "segments": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/stairSegment" }
+            }
+          },
+          "additionalProperties": false
+        },
+        "bbox": { "$ref": "#/$defs/bbox" }
+      },
+      "additionalProperties": false
+    },
+    "stairSegment": {
+      "type": "object",
+      "required": ["step_count"],
+      "properties": {
+        "step_count": { "type": "integer", "minimum": 0 }
       },
       "additionalProperties": false
     }

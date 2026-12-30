@@ -61,6 +61,22 @@ public sealed class MapImportTests : IAsyncLifetime
         return await scope.ServiceProvider.GetRequiredService<StudioDbContext>().MapDatasets.AsNoTracking().OrderBy(m => m.Version).ToListAsync();
     }
 
+    /// <summary>屋内の形の警告は取り込みを止めず、直せるように表示する（nexus-mobile E1-4 改訂5 §8）。</summary>
+    [Fact]
+    public async Task Import_ShowsIndoorWarnings()
+    {
+        var data = JsonNode.Parse(IndoorMapValidationTests.FixturePayload)!.AsObject();
+        var opening = data["features"]!.AsArray().Single(f => f!["id"]!.GetValue<string>() == "mb_2f_op_001")!;
+        foreach (var point in opening["geometry"]!["coordinates"]!.AsArray()) point![1] = Math.Round(point[1]!.GetValue<double>() + 0.00001, 6);
+
+        var (exitCode, output, error) = await RunAsync("import", "--file", Write("map.json", data.ToJsonString()), "--evidence", Write("evidence.json", IndoorMapValidationTests.Evidence));
+
+        Assert.True(exitCode == 0, error);
+        Assert.Contains("警告 opening_off_area_boundary", output);
+        Assert.Contains("mb_2f_op_001", output);
+        Assert.Contains("公開確認: /map-data/publish", output);
+    }
+
     [Fact]
     public async Task ImportsValidMapAsDraftVersionWithExactBytesAndEvidence()
     {

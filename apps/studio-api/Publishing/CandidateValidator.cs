@@ -660,6 +660,25 @@ public class CandidateValidator(TimeProvider timeProvider, MapDatasetValidator m
             add(FindingSeverity.Blocking, "map_more_errors", $"ほかに{result.Errors.Count - MapErrorLimit}件の問題があります。", null);
         }
 
+        // 屋内の形の警告・情報（nexus-mobile E1-4 改訂5 §8）。1種類が多くても、ほかの種類が隠れないようコードごとに上限を設ける。
+        AddNotices(FindingSeverity.Warning, result.Warnings);
+        AddNotices(FindingSeverity.Info, result.Infos);
+        void AddNotices(string severity, IReadOnlyList<MapFinding> notices)
+        {
+            foreach (var group in notices.GroupBy(n => n.Code))
+            {
+                foreach (var notice in group.Take(MapErrorLimit))
+                {
+                    add(severity, $"map_{notice.Code}", notice.CanonicalId is null ? notice.Message : $"{notice.Message}（{notice.CanonicalId}）", notice.Path);
+                }
+
+                if (group.Count() > MapErrorLimit)
+                {
+                    add(severity, $"map_{group.Key}", $"同じ種類の所見がほかに{group.Count() - MapErrorLimit}件あります。", null);
+                }
+            }
+        }
+
         if (result.Errors.Count == 0)
         {
             // 公開後も残る建物の Spot と、新しい地図の建物名の食い違い（E2-5 O-1c）。同じ候補で公開する Spot は Spot 側で警告する。

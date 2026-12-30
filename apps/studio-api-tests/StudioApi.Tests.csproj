@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <None Include="../../docs/schemas/examples/map-dataset-geojson-v2.example.json" Link="Fixtures/map-dataset.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../docs/schemas/examples/map-dataset-geojson-v2.2.example.json" Link="Fixtures/map-dataset-indoor.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- 参加者向け bundle の契約（nexus-mobile からpinしたコピー）。射影の出力を検査する。 -->
     <None Include="../../docs/schemas/participant-bundle-v2.schema.json" Link="Fixtures/participant-bundle-v2.schema.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../docs/schemas/map-dataset-geojson-v2.schema.json" Link="Fixtures/map-dataset-geojson-v2.schema.json" CopyToOutputDirectory="PreserveNewest" />
